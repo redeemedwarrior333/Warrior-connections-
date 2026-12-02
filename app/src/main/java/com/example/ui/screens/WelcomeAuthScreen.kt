@@ -21,10 +21,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
@@ -34,8 +38,12 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,12 +60,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.attemptAutoSignIn
+import com.example.auth.onEmailSignInClicked
+import com.example.auth.onEmailSignUpClicked
+import com.example.auth.onForgotPasswordClicked
 import com.example.auth.onGoogleSignInClicked
+import com.example.auth.onGuestSignInClicked
 import com.example.ui.components.WarriorBrandCrest
 import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.CrimsonAlert
@@ -82,6 +96,11 @@ fun WelcomeAuthScreen(
     var isLoading by remember { mutableStateOf(false) }
     var ageVerified18Plus by remember { mutableStateOf(true) }
     var authError by remember { mutableStateOf<String?>(null) }
+    var authInfo by remember { mutableStateOf<String?>(null) }
+    var showEmailForm by remember { mutableStateOf(false) }
+    var isSignUp by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         attemptAutoSignIn(
@@ -243,7 +262,7 @@ fun WelcomeAuthScreen(
                                 color = IvoryWhite
                             )
                             Text(
-                                text = "All members must be 18+. Verified Google Sign-In protects account authenticity and email verification.",
+                                text = "All members must be 18+. Sign in with Google, email, or guest access to get started.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = IvoryMuted
                             )
@@ -263,6 +282,143 @@ fun WelcomeAuthScreen(
                             color = IvoryWhite,
                             modifier = Modifier.padding(12.dp)
                         )
+                    }
+                }
+                if (authInfo != null) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = ChampagneGold.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.45f))
+                    ) {
+                        Text(
+                            text = authInfo!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ChampagneGold,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+
+                // Email / password form
+                if (showEmailForm) {
+                    val fieldColors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = IvoryWhite,
+                        unfocusedTextColor = IvoryWhite,
+                        focusedBorderColor = ChampagneGold,
+                        unfocusedBorderColor = OutlinePlum,
+                        focusedLabelColor = ChampagneGold,
+                        unfocusedLabelColor = IvoryMuted,
+                        cursorColor = ChampagneGold
+                    )
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = {
+                            email = it
+                            authError = null
+                            authInfo = null
+                        },
+                        label = { Text("Email") },
+                        leadingIcon = { Icon(Icons.Filled.Mail, contentDescription = null) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("email_field"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = fieldColors
+                    )
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                            authError = null
+                            authInfo = null
+                        },
+                        label = { Text("Password") },
+                        leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("password_field"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = fieldColors
+                    )
+
+                    Button(
+                        onClick = {
+                            if (!ageVerified18Plus) {
+                                authError = "You must confirm that you are 18 or older to enter Warrior Connections."
+                                return@Button
+                            }
+                            authError = null
+                            authInfo = null
+                            isLoading = true
+                            if (isSignUp) {
+                                onEmailSignUpClicked(
+                                    email = email,
+                                    password = password,
+                                    onAuthSuccess = { isLoading = false; onAuthSuccess() },
+                                    onAuthError = { msg -> isLoading = false; authError = msg },
+                                    scope = scope
+                                )
+                            } else {
+                                onEmailSignInClicked(
+                                    email = email,
+                                    password = password,
+                                    onAuthSuccess = { isLoading = false; onAuthSuccess() },
+                                    onAuthError = { msg -> isLoading = false; authError = msg },
+                                    scope = scope
+                                )
+                            }
+                        },
+                        enabled = !isLoading,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .testTag("email_submit_button"),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = HotGlitterPink, contentColor = IvoryWhite)
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp), color = IvoryWhite, strokeWidth = 2.5.dp)
+                        } else {
+                            Icon(Icons.Filled.Mail, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.size(10.dp))
+                            Text(
+                                text = if (isSignUp) "Create Account" else "Sign In with Email",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        TextButton(onClick = {
+                            isSignUp = !isSignUp
+                            authError = null
+                            authInfo = null
+                        }) {
+                            Text(
+                                if (isSignUp) "Have an account? Sign in" else "New here? Create an account",
+                                color = ChampagneGold
+                            )
+                        }
+                        if (!isSignUp) {
+                            TextButton(onClick = {
+                                onForgotPasswordClicked(
+                                    email = email,
+                                    onSent = { authInfo = "Password reset email sent to ${email.trim()}." },
+                                    onError = { msg -> authError = msg },
+                                    scope = scope
+                                )
+                            }) {
+                                Text("Forgot password?", color = IvoryMuted)
+                            }
+                        }
                     }
                 }
 
@@ -328,6 +484,68 @@ fun WelcomeAuthScreen(
                             )
                         }
                     }
+                }
+
+                // Email sign-in toggle
+                OutlinedButton(
+                    onClick = {
+                        showEmailForm = !showEmailForm
+                        authError = null
+                        authInfo = null
+                    },
+                    enabled = !isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("email_toggle_button"),
+                    shape = RoundedCornerShape(28.dp),
+                    border = BorderStroke(1.dp, ChampagneGold)
+                ) {
+                    Icon(Icons.Filled.Mail, contentDescription = null, modifier = Modifier.size(18.dp), tint = ChampagneGold)
+                    Spacer(modifier = Modifier.size(10.dp))
+                    Text(
+                        text = if (showEmailForm) "Hide Email Sign-In" else "Sign in with Email",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ChampagneGold
+                    )
+                }
+
+                // Guest access
+                OutlinedButton(
+                    onClick = {
+                        if (!ageVerified18Plus) {
+                            authError = "You must confirm that you are 18 or older to enter Warrior Connections."
+                            return@OutlinedButton
+                        }
+                        authError = null
+                        isLoading = true
+                        onGuestSignInClicked(
+                            onAuthSuccess = {
+                                isLoading = false
+                                onAuthSuccess()
+                            },
+                            onAuthError = { msg ->
+                                isLoading = false
+                                authError = msg
+                            },
+                            scope = scope
+                        )
+                    },
+                    enabled = !isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("guest_sign_in_button"),
+                    shape = RoundedCornerShape(28.dp),
+                    border = BorderStroke(1.dp, RoseGold.copy(alpha = 0.55f))
+                ) {
+                    Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(18.dp), tint = RoseGold)
+                    Spacer(modifier = Modifier.size(10.dp))
+                    Text(
+                        text = "Continue as Guest",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = RoseGold
+                    )
                 }
 
                 Text(
