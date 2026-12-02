@@ -1,0 +1,354 @@
+{
+  "entities": {
+    "DiscoveryProfile": {
+      "title": "DiscoveryProfile",
+      "description": "Public-safe dating profile for discovery and AI matchmaking without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Member display name (2-40 chars)." },
+        "age": { "type": "integer", "description": "Member age, minimum 18." },
+        "cityRegion": { "type": "string", "description": "Approximate city/region only; never exact address." },
+        "maxDistanceMiles": { "type": "integer", "description": "Preferred match radius in miles." },
+        "genderIdentity": { "type": "string" },
+        "interestedIn": { "type": "array", "description": "Preferred genders to meet." },
+        "relationshipOrientation": { "type": "string" },
+        "relationshipIntention": { "type": "string" },
+        "bio": { "type": "string" },
+        "interests": { "type": "array" },
+        "lifestyleSummary": { "type": "string" },
+        "personalityTraits": { "type": "array" },
+        "communicationStyle": { "type": "string" },
+        "relationshipValues": { "type": "array" },
+        "familyPreference": { "type": "string" },
+        "faithPreference": { "type": "string" },
+        "photoUris": { "type": "array" },
+        "videoIntroCaption": { "type": "string" },
+        "membershipTier": { "type": "string", "enum": ["FREE", "PLUS", "ELITE", "ROYAL"] },
+        "photoVerified": { "type": "boolean" },
+        "identityVerified": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["visible", "paused", "incognito"] },
+        "spotlightActiveUntilMs": { "type": "integer" },
+        "showcase": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "age", "cityRegion", "maxDistanceMiles", "genderIdentity", "interestedIn", "relationshipOrientation", "relationshipIntention", "bio", "interests", "lifestyleSummary", "personalityTraits", "communicationStyle", "relationshipValues", "photoUris", "membershipTier", "photoVerified", "identityVerified", "visibility", "spotlightActiveUntilMs", "isShowcase", "createdAt", "updatedAt"]
+    },
+    "UserAccountSettings": {
+      "title": "UserAccountSettings",
+      "description": "Private user account, age verification, billing metadata, privacy, and notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "ageConfirmed18Plus": { "type": "boolean" },
+        "membershipTier": { "type": "string", "enum": ["FREE", "PLUS", "ELITE", "ROYAL"] },
+        "billingCycle": { "type": "string", "enum": ["MONTHLY", "ANNUAL"] },
+        "subscriptionStatus": { "type": "string", "enum": ["ACTIVE", "TRIAL", "GRACE_PERIOD", "CANCELLED", "EXPIRED"] },
+        "autoRenew": { "type": "boolean" },
+        "spotlightCredits": { "type": "integer" },
+        "boostCredits": { "type": "integer" },
+        "dailyLikesUsed": { "type": "integer" },
+        "dailyLikesDate": { "type": "string" },
+        "notifyMatches": { "type": "boolean" },
+        "notifyLikes": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "notifyProfileViews": { "type": "boolean" },
+        "notifyBilling": { "type": "boolean" },
+        "notifyEvents": { "type": "boolean" },
+        "notifySecurity": { "type": "boolean" },
+        "hideDistance": { "type": "boolean" },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "ageConfirmed18Plus", "membershipTier", "billingCycle", "subscriptionStatus", "autoRenew", "spotlightCredits", "boostCredits", "dailyLikesUsed", "dailyLikesDate", "notifyMatches", "notifyLikes", "notifyMessages", "notifyProfileViews", "notifyBilling", "notifyEvents", "notifySecurity", "hideDistance", "readReceiptsEnabled", "createdAt", "updatedAt"]
+    },
+    "SwipeAction": {
+      "title": "SwipeAction",
+      "description": "User discovery decision (like, super_like, pass, favorite) with AI compatibility summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "targetDisplayName": { "type": "string" },
+        "action": { "type": "string", "enum": ["LIKE", "SUPER_LIKE", "PASS", "FAVORITE"] },
+        "compatibilityScore": { "type": "integer" },
+        "compatibilityReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetUserId", "targetDisplayName", "action", "compatibilityScore", "compatibilityReason", "createdAt", "updatedAt"]
+    },
+    "IncomingLike": {
+      "title": "IncomingLike",
+      "description": "Incoming like sent from one member to another.",
+      "type": "object",
+      "properties": {
+        "senderUserId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderCity": { "type": "string" },
+        "senderAge": { "type": "integer" },
+        "superLike": { "type": "boolean" },
+        "compatibilityScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUserId", "senderName", "senderCity", "senderAge", "superLike", "compatibilityScore", "createdAt"]
+    },
+    "BlockEdge": {
+      "title": "BlockEdge",
+      "description": "Block relationship preventing messaging and discovery.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string" },
+        "blockedId": { "type": "string" },
+        "blockedName": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "blockedName", "reason", "createdAt"]
+    },
+    "MatchConnection": {
+      "title": "MatchConnection",
+      "description": "Mutual match conversation room.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "compatibilityScore": { "type": "integer" },
+        "compatibilitySummary": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "unmatched"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "compatibilityScore", "compatibilitySummary", "lastMessagePreview", "status", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Private message inside a mutual match.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["TEXT", "PHOTO_NOTE", "VOICE_NOTE", "VIDEO_INVITE"] },
+        "readByRecipient": { "type": "boolean" },
+        "flaggedHarassment": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "senderId", "recipientId", "text", "messageType", "readByRecipient", "flaggedHarassment", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Warrior Community discussion thread.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "topic": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "likeCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "moderated"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "topic", "title", "body", "likeCount", "status", "createdAt", "updatedAt"]
+    },
+    "VirtualEvent": {
+      "title": "VirtualEvent",
+      "description": "Virtual singles event or themed discussion.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "hostName": { "type": "string" },
+        "category": { "type": "string" },
+        "scheduleLabel": { "type": "string" },
+        "requiredTier": { "type": "string", "enum": ["FREE", "PLUS", "ELITE", "ROYAL"] },
+        "ticketPriceUsd": { "type": "number" },
+        "rsvpCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "hostName", "category", "scheduleLabel", "requiredTier", "ticketPriceUsd", "rsvpCount", "status", "createdAt", "updatedAt"]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Member RSVP for a virtual event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Safety, scam, or harassment report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reportedName": { "type": "string" },
+        "category": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reportedName", "category", "details", "status", "createdAt", "updatedAt"]
+    },
+    "MembershipPlanConfig": {
+      "title": "MembershipPlanConfig",
+      "description": "Owner-configurable membership pricing, annual pricing, and trial settings.",
+      "type": "object",
+      "properties": {
+        "plusMonthlyUsd": { "type": "number" },
+        "plusAnnualUsd": { "type": "number" },
+        "eliteMonthlyUsd": { "type": "number" },
+        "eliteAnnualUsd": { "type": "number" },
+        "royalMonthlyUsd": { "type": "number" },
+        "royalAnnualUsd": { "type": "number" },
+        "freeTrialDays": { "type": "integer" },
+        "gracePeriodDays": { "type": "integer" },
+        "freeDailyLikeLimit": { "type": "integer" },
+        "freeDailyCoachLimit": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["plusMonthlyUsd", "plusAnnualUsd", "eliteMonthlyUsd", "eliteAnnualUsd", "royalMonthlyUsd", "royalAnnualUsd", "freeTrialDays", "gracePeriodDays", "freeDailyLikeLimit", "freeDailyCoachLimit", "updatedAt"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Owner-managed promotional code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "grantTier": { "type": "string", "enum": ["PLUS", "ELITE", "ROYAL"] },
+        "discountPercent": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "redemptionCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "grantTier", "discountPercent", "durationDays", "active", "redemptionCount", "createdAt", "updatedAt"]
+    },
+    "PurchaseReceipt": {
+      "title": "PurchaseReceipt",
+      "description": "Verified entitlement or add-on purchase/redemption record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemType": { "type": "string" },
+        "itemTitle": { "type": "string" },
+        "amountUsd": { "type": "number" },
+        "billingCycle": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETED", "PROMO_GRANTED", "CANCELLED", "PAYMENT_FAILED"] },
+        "promoCodeUsed": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "itemTitle", "amountUsd", "billingCycle", "status", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification entry for matches, likes, messages, billing, events, and security alerts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorId", "category", "title", "body", "isRead", "createdAt"]
+    },
+    "AiUsageLog": {
+      "title": "AiUsageLog",
+      "description": "AI Love Coach and Matchmaker usage telemetry for owner monitoring.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "feature": { "type": "string" },
+        "modelName": { "type": "string" },
+        "estimatedTokens": { "type": "integer" },
+        "estimatedCostUsd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "feature", "modelName", "estimatedTokens", "estimatedCostUsd", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/discovery_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/DiscoveryProfile" },
+      "description": "Public-safe dating profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserAccountSettings" },
+      "description": "Private user account, PII, billing status, and notification preferences."
+    },
+    "/users/{userId}/swipes/{targetUserId}": {
+      "schema": { "$ref": "#/entities/SwipeAction" },
+      "description": "User's discovery actions, favorites, and rewind history."
+    },
+    "/users/{userId}/likes_received/{senderUserId}": {
+      "schema": { "$ref": "#/entities/IncomingLike" },
+      "description": "Incoming likes received by userId."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockEdge" },
+      "description": "Block edges keyed as blockerId_blockedId."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchConnection" },
+      "description": "Mutual matches keyed as sorted uid pair."
+    },
+    "/matches/{matchId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a mutual match."
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Warrior Community discussion posts."
+    },
+    "/community_events/{eventId}": {
+      "schema": { "$ref": "#/entities/VirtualEvent" },
+      "description": "Virtual singles events."
+    },
+    "/community_events/{eventId}/rsvps/{userId}": {
+      "schema": { "$ref": "#/entities/EventRsvp" },
+      "description": "RSVPs for virtual events."
+    },
+    "/safety_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Safety, harassment, and scam reports."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/MembershipPlanConfig" },
+      "description": "Owner-configured subscription pricing and platform limits."
+    },
+    "/promo_codes/{codeId}": {
+      "schema": { "$ref": "#/entities/PromoCode" },
+      "description": "Owner-managed promotional codes."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseReceipt" },
+      "description": "Subscription and add-on purchase/redemption receipts."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User notifications."
+    },
+    "/ai_usage_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AiUsageLog" },
+      "description": "AI usage and cost telemetry."
+    }
+  }
+}

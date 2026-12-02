@@ -1,0 +1,6 @@
+{
+  "name": "Warrior Connections",
+  "description": "Real People. Real Connections. Real Love. A premium dating and relationship platform by Redeemed Warrior featuring AI matchmaking, Warrior Love Coach, community discussions, safety center, and membership tiers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
